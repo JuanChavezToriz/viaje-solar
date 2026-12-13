@@ -75,14 +75,20 @@ function galaxy(parent,other){
    flare(disc,1.5,0xcdd9ff,.57,x,y,z);flare(disc,.37,0xffce9e,.7,x,y,z)
   }
  }
- return (t,a,res,zoom)=>{
+ return (t,a,res,zoom,compactness)=>{
   disc.rotation.y=other?-.6+t*.052:.038*t
-  disk(t,a,res)
-  center.material.opacity=.83*a*(1-zoom);core.material.opacity=a*(1-zoom);haze.material.opacity=.24*a*(1-.89*zoom)
+  // On narrow views the galaxy fits into fewer pixels and additive stars overlap
+  // more. Reduce both their footprint and intensity to resolve the spiral arms.
+  const crowding=compactness*(1-zoom)
+  const exposure=mix(1,.42,crowding)
+  disk(t,a*exposure,res*mix(1,.76,crowding))
+  center.material.opacity=.83*a*(1-zoom)*mix(1,.39,crowding)
+  core.material.opacity=a*(1-zoom)*mix(1,.55,crowding)
+  haze.material.opacity=.24*a*(1-.89*zoom)*mix(1,.38,crowding)
   if(marker){
    marker.material.opacity=spark.material.opacity=a*(.83+.17*sin(3*t))
    marker.scale.setScalar(.84+.17*sin(3*t)+zoom)
-  }else for(const o of disc.children.slice(4))o.material.opacity=.68*a
+  }else for(const o of disc.children.slice(4))o.material.opacity=.68*a*mix(1,.62,crowding)
   return disc
  }
 }
@@ -150,11 +156,12 @@ export function deepSpace(scene){
   home.visible=p>4.18&&p<6.91
   neighbor.visible=p>6.2&&p<7.84
   universe.visible=p>7.22
-  let fit=min(1,ratio*.65)
+  const fit=min(1,ratio*.65)
+  const compactness=1-smooth(.46,1.06,ratio)
   if(p>5.39&&p<5.57)home.visible=false
   if(home.visible){
    let arm=1-smooth(5,6,p),out=smooth(6,6.96,p),alpha=smooth(4.18,4.71,p)*(1-out)
-   let disc=milky(t,alpha,res,arm)
+   let disc=milky(t,alpha,res,arm,compactness)
    home.rotation.set(.74-arm*.43+y*.12+.09*sin(t*.13),x*.14,.16+.17*arm+.05*cos(t*.13),'ZXY')
    let scale=mix(.8*fit,3.78,arm)+5*(1-smooth(4.22,5,p))
    home.scale.setScalar(scale*(1-.92*out))
@@ -166,7 +173,7 @@ export function deepSpace(scene){
    neighbor.rotation.set(.37+.077*sin(t*.26)+y*.11,x*.18,-.36,'ZXY')
    neighbor.scale.setScalar(fit*(.15+.81*a)*(1-b*.99))
    neighbor.position.set(5.3*(1-a),1.23,-1-3*(1-a)-6*b)
-   andromeda(t,smooth(6.2,6.74,p)*(1-b),res,0)
+   andromeda(t,smooth(6.2,6.74,p)*(1-b),res,0,compactness)
   }
   if(universe.visible){
    let end=smooth(8,9,p)
