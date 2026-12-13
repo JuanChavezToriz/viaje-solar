@@ -1,5 +1,12 @@
 # Viaje Solar
 
+La portada de GitHub Pages presenta **Órbita**, el viaje interactivo de veinte capítulos.
+Usa **Sonido** en la parte superior para activar la música y el ambiente.
+El código y los créditos de esta experiencia están en [orbita](./orbita/LEEME.md).
+El atlas anterior está en `/atlas/` y el configurador sigue en `/automovil/`.
+
+## Atlas y auto orbital
+
 ## GitHub Pages
 
 El repositorio personal es `JuanChavezToriz/viaje-solar`. El flujo de
@@ -38,8 +45,8 @@ Los detalles se despliegan a petición y el selector inferior admite flechas,
 Inicio y Fin. La pausa detiene la rotación; Esc y «Destinos» regresan
 al atlas. Se respeta la preferencia de movimiento reducido.
 
-Enlaces directos: `http://localhost:4173/?planeta=mars#explorar` y
-`http://localhost:4173/?planeta=saturn#explorar`. Los mapas se cargan al seleccionar:
+Enlaces directos: `http://localhost:4173/atlas/?planeta=mars#explorar` y
+`http://localhost:4173/atlas/?planeta=saturn#explorar`. Los mapas se cargan al seleccionar:
 4K para los primeros planos principales y versiones 2K para móvil. Fuentes y
 adaptaciones en [public/textures/portraits/README.md](public/textures/portraits/README.md).
 Los encuadres y la luz son artísticos e independientes de la simulación orbital.
@@ -87,7 +94,7 @@ npm run dev
 
 ## Estructura
 
-- <code>index.html</code>: secciones, controles, panel y créditos.
+- <code>atlas/index.html</code>: secciones, controles, panel y créditos.
 - <code>src/main.js</code>: escena 3D, viaje de cámara, animación y eventos.
 - <code>src/galaxy.js</code>: estrellas, luz difusa y estructura galáctica.
 - <code>src/galaxy-field.js</code>: luz del disco, polvo y bulbo con volumen.

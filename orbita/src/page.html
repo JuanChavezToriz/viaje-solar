@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#050b18">
+<title>Órbita — De aquí al infinito</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' stroke='white' fill='%23071427'/%3E%3Cpath d='M16 4Q16 16 5 16Q16 16 16 28Q16 16 27 16Q16 16 16 4' fill='%23ffdaae'/%3E%3C/svg%3E">
+<style>/* CSS */</style>
+</head>
+<body class="boot">
+<div id="intro" role="status" aria-live="polite"><div class="opening">
+<svg viewBox="0 0 140 140" width="130" height="130" fill="none" stroke="currentColor">
+<circle cx="70" cy="70" r="38" opacity=".55"/><g><ellipse cx="70" cy="70" rx="64" ry="17" transform="rotate(-33 70 70)"/><circle cx="115" cy="29" r="3.5" fill="currentColor"/></g>
+<path d="M70 49Q70 70 49 70Q70 70 70 91Q70 70 91 70Q70 70 70 49" fill="currentColor"/></svg>
+<strong>ÓRBITA</strong><div class="tiny">Iniciando el viaje</div></div></div>
+<div id="space" aria-hidden="true"></div>
+<main>
+<canvas id="world" aria-hidden="true"></canvas>
+<canvas id="fx" aria-hidden="true"></canvas>
+<div class="shade"></div>
+<header>
+<button id="brand" title="Volver al inicio" aria-label="Órbita · Volver al inicio">
+<svg viewBox="0 0 54 50" fill="none" stroke="currentColor" stroke-width="1.35"><circle cx="27" cy="25" r="16.5"/><ellipse cx="27" cy="25" rx="27.5" ry="7.4" transform="rotate(-33 27 25)"/><circle cx="42.2" cy="12.1" r="3.6" fill="currentColor" stroke="#091329"/><path d="M26.8 18Q27 25 20 25Q27 25 26.8 32Q27 25 34 25Q27 25 26.8 18Z" fill="currentColor" stroke="none"/></svg>
+ÓRBITA
+</button>
+<div class="tools">
+<button id="audio" aria-label="Activar sonido" aria-pressed="false" title="Activar sonido"><span class="waves"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span>Sonido</span></button>
+<button class="circle" id="full" title="Pantalla completa" aria-label="Pantalla completa"><svg viewBox="0 0 24 24"><path d="M9 4H4V9 M15 4H20V9 M4 15V20H9 M20 15V20H15"/></svg></button>
+</div>
+</header>
+<div id="targets" hidden></div>
+<section id="copy" aria-live="polite" aria-atomic="true">
+<div id="kicker" class="tiny"></div>
+<h1></h1>
+<p id="phrase"></p>
+</section>
+<div id="coda" hidden><i id="pin"></i><div id="lastWords" aria-live="polite"></div></div>
+<div id="signal" hidden>
+<div class="signalLabels"><span>Tierra</span><strong>0 h</strong><span>Voyager 1</span></div>
+<div id="track"><b></b></div><span id="signalState">Simulación acelerada</span>
+</div>
+<nav id="rail" aria-label="Navegar por escalas"></nav>
+<div id="position">
+<div class="tiny" id="measure"></div>
+<div id="value"></div>
+<div id="ticks" aria-hidden="true"></div>
+</div>
+<button id="next"><span class="tiny">Desplázate para viajar</span><svg viewBox="0 0 26 24"><path d="M5 5L13 13L21 5M5 12L13 20L21 12"/></svg></button>
+<button id="index" aria-label="Ver capítulos" title="Ver capítulos">
+<span id="number">01</span><span class="divider">/</span><span id="total">20</span>
+<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+</button>
+<div id="warning" hidden>Para ver el viaje en 3D, abre este archivo en un navegador con WebGL 2 y aceleración gráfica.</div>
+</main>
+<dialog aria-labelledby="heading">
+<div class="sheet">
+<div class="line"><h2 id="heading">El viaje</h2><button id="close" class="circle" aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M5 5L19 19M19 5L5 19"/></svg></button></div>
+<div id="settings"><label><span>Viaje automático</span><input type="checkbox" id="auto"></label>
+<label><span>Mostrar referencias</span><input type="checkbox" id="guides"></label></div>
+<details id="lab" class="study"><summary>Explorar y comparar</summary>
+<div class="toolsLink"><button id="explore">Explorar planetas y lunas ↗</button><button id="send">Simular la señal de Voyager ↗</button></div>
+<label>Destino<select id="destination"></select></label>
+<label>Velocidad de viaje<select id="speed"><option value="1079252848.8">Luz · 299 792 km/s</option><option value="61000">Sonda · 61 000 km/h</option><option value="900">Avión · 900 km/h</option><option value="100">Auto · 100 km/h</option><option value="5">A pie · 5 km/h</option></select></label>
+<output id="duration"></output><p>Tiempo medido desde la Tierra para una trayectoria recta a velocidad constante. La luz es una referencia.</p>
+</details>
+<details class="study" id="gravity"><summary>El tiempo junto a un agujero negro</summary>
+<p>Imagina dos relojes quietos. Uno está muy lejos y otro se acerca al horizonte. Ajusta la distancia y observa su ritmo.</p>
+<label>Distancia al centro <output id="radii"></output><input id="radius" type="range" min="101" max="800" value="145"></label>
+<div id="watches"><span>Lejos <strong id="far"></strong></span><span>Cerca <strong id="near"></strong></span></div>
+<p id="factor"></p><p>Modelo ideal de Schwarzschild, sin rotación. Las distancias se expresan en radios del horizonte. <a href="https://jila.colorado.edu/~ajsh/courses/bh/" target="_blank" rel="noopener">Universidad de Colorado ↗</a></p></details>
+<details class="study" id="record"><summary>Voyager y el disco de oro</summary>
+<div class="disc" aria-hidden="true"></div><p>En 1977 partieron dos copias de un retrato de la Tierra. Llevan imágenes, música, cantos de aves, el sonido de las olas y saludos en 55 idiomas. ¿Qué sonido de tu calle enviarías?</p>
+<a href="https://science.nasa.gov/mission/voyager/golden-record-contents/greetings/" target="_blank" rel="noopener">Escuchar los saludos en la NASA ↗</a></details>
+<div id="chapters"></div>
+<details><summary>Sobre la experiencia y créditos</summary>
+<p>Las distancias son aproximadas. Comprimimos las escalas y aceleramos los movimientos para hacer visible el viaje. La red cósmica y el horizonte observable son ilustraciones en 3D. El horizonte indica hasta dónde podemos observar desde la Tierra.</p>
+<p>Texturas planetarias de <a href="https://www.solarsystemscope.com/textures/" target="_blank" rel="noopener">Solar System Scope</a> bajo <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, con iluminación y color adaptados. Escenarios de la calle y las nubes generados con IA. Música de fondo aportada por el usuario. Las llamadas de la calle son voces sintéticas y los efectos ambientales se generan con Web Audio. Motor Three.js. Tipografías Manrope y Cormorant Garamond.</p>
+<p>Modelo de <a href="https://science.nasa.gov/3d-resources/voyager-probe-b/" target="_blank" rel="noopener">Voyager 1</a> de NASA y Michael D. Carbajal. Modelos y mapas de lunas de NASA y JPL-Caltech, optimizados para la web. En el visor se muestran lunas seleccionadas y órbitas ilustrativas. La distancia de Voyager corresponde al 10 de diciembre de 2026. La vista aérea de la ciudad, el huracán, la estación espacial, los anillos, la superficie de Próxima b, las regiones de gas y la supernova son recreaciones. Los tiempos orbitales y el amanecer se aceleran. La animación de Sagitario A* ilustra la curvatura de la luz con un disco luminoso idealizado.</p>
+<p>Otras referencias de NASA Science · <a href="https://science.nasa.gov/blogs/voyager/2026/12/10/nasas-voyager-1-sending-data-to-earth-again/" target="_blank" rel="noopener">Voyager 1</a> · <a href="https://science.nasa.gov/universe/black-holes/types/" target="_blank" rel="noopener">Sagitario A*</a> · <a href="https://science.nasa.gov/resource/translucent-arcs/" target="_blank" rel="noopener">Anillos</a> · <a href="https://science.nasa.gov/exoplanet-catalog/proxima-centauri-b/" target="_blank" rel="noopener">Próxima b</a> · <a href="https://science.nasa.gov/asset/hubble/orion-nebula-3/" target="_blank" rel="noopener">Orión</a> · <a href="https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-1/" target="_blank" rel="noopener">Cangrejo</a></p>
+<p>Fuentes · <a href="https://science.nasa.gov/solar-system/solar-system-facts/" target="_blank" rel="noopener">NASA</a> · <a href="https://science.nasa.gov/moon/facts/" target="_blank" rel="noopener">Luna</a> · <a href="https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-31/" target="_blank" rel="noopener">Andrómeda</a> · <a href="https://www.uc.edu/content/dam/refresh/cont-ed-62/olli/fall22/class-handouts/astrophysics%202%20big%20bang.pdf#page=20" target="_blank" rel="noopener">Universidad de Cincinnati</a></p>
+</details>
+</div>
+</dialog>
+<dialog id="viewer" aria-label="Explorador del sistema solar">
+<div id="satTargets"></div>
+<div id="rotate" aria-label="Arrastra para rotar el modelo"></div>
+<button id="leave" class="action"><span>←</span> Sistema solar</button>
+<div id="info">
+<div id="bodyKind" class="tiny"></div>
+<h2 id="bodyName"></h2>
+<div id="diameter"></div>
+<p id="details"></p>
+<a id="source" href="https://science.nasa.gov/" target="_blank" rel="noopener">NASA Science ↗</a>
+<label id="compareRow"><input type="checkbox" id="compare"> Comparar con la Tierra</label>
+<div id="ratioText" hidden></div>
+<details id="geo" hidden><summary>Ver una ciudad en la Tierra</summary><select id="city" aria-label="Elegir ciudad"></select>
+<p>El punto dorado indica una posición aproximada. La luz se calcula con la hora y fecha de tu equipo. La nubosidad es ilustrativa.</p></details>
+<div id="moonTitle" class="tiny"></div><div id="moons"></div><button id="parent" hidden></button>
+</div>
+<div id="magnify"><button class="circle" id="minus" aria-label="Alejar">−</button><button id="reset" title="Restablecer vista">Arrastra para girar</button><button class="circle" id="plus" aria-label="Acercar">+</button></div>
+<nav id="planets" aria-label="Elegir un astro"><button class="circle" id="backPlanet" aria-label="Astro anterior">‹</button><div id="selector"></div><button class="circle" id="nextPlanet" aria-label="Astro siguiente">›</button></nav>
+</dialog>
+<script>/* JS */</script>
+<!-- LICENSES -->
+</body></html>

@@ -1,0 +1,16 @@
+{
+  "name": "orbita",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.11",
+    "@fontsource-variable/manrope": "5.3.2",
+    "@fontsource/cormorant-garamond": "5.3.1"
+  }
+}

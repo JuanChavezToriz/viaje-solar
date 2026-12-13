@@ -13,12 +13,12 @@
 <body>
   <canvas id="orbital-canvas" tabindex="0" aria-label="Deportivo en 3D. Arrastra para girar; usa la rueda o pellizca para acercarte. Con teclado: flechas para girar, más y menos para zoom, cero para restablecer."></canvas>
   <header class="orbital-header">
-    <a class="orbital-brand" href="%BASE_URL%" aria-label="Solar, volver al atlas"><span class="brand-solar">SOLAR <i aria-hidden="true">/</i></span> ORBITAL</a>
-    <nav aria-label="Experiencia orbital"><a href="%BASE_URL%">Atlas <span aria-hidden="true">↗</span></a><button id="orbital-replay" type="button" title="Repetir introducción" aria-label="Repetir introducción"><span aria-hidden="true">↺</span><span class="replay-label">Repetir</span></button><button id="credits-open" type="button">Créditos</button></nav>
+    <a class="orbital-brand" href="%BASE_URL%atlas/" aria-label="Solar, volver al atlas"><span class="brand-solar">SOLAR <i aria-hidden="true">/</i></span> ORBITAL</a>
+    <nav aria-label="Experiencia orbital"><a href="%BASE_URL%atlas/">Atlas <span aria-hidden="true">↗</span></a><button id="orbital-replay" type="button" title="Repetir introducción" aria-label="Repetir introducción"><span aria-hidden="true">↺</span><span class="replay-label">Repetir</span></button><button id="credits-open" type="button">Créditos</button></nav>
   </header>
   <div class="orbital-wordmark" aria-hidden="true">ORBITAL</div>
   <div class="orbital-loader" id="orbital-loader" role="status" aria-live="polite">
-    <div class="loading-content"><p id="loading-title">Preparando otra perspectiva.</p><div class="loading-progress"><progress id="orbital-progress" max="100" value="0" aria-label="Carga de los recursos 3D"></progress><span id="loading-percent" aria-hidden="true">0%</span></div><p id="loading-label">Iniciando el espacio</p><div id="loading-actions" hidden><a href="">Reintentar</a><a href="?renderer=webgl">Usar modo compatible</a><a href="%BASE_URL%">Volver al atlas</a></div></div>
+    <div class="loading-content"><p id="loading-title">Preparando otra perspectiva.</p><div class="loading-progress"><progress id="orbital-progress" max="100" value="0" aria-label="Carga de los recursos 3D"></progress><span id="loading-percent" aria-hidden="true">0%</span></div><p id="loading-label">Iniciando el espacio</p><div id="loading-actions" hidden><a href="">Reintentar</a><a href="?renderer=webgl">Usar modo compatible</a><a href="%BASE_URL%atlas/">Volver al atlas</a></div></div>
   </div>
   <p id="orbital-story" class="orbital-story" aria-hidden="true">El viaje empieza<br />en silencio.</p>
   <button id="orbital-skip" class="orbital-skip" type="button" hidden>Explorar el auto <span aria-hidden="true">→</span></button>
