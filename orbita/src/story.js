@@ -1,25 +1,25 @@
 // Cada cifra describe una magnitud física, no la escala de representación.
 export const chapters=[
- ['La calle','De aquí al <em>infinito</em>','Todo empieza en una calle cualquiera. Mira hacia arriba.','Altitud','0','m'],
- ['Sobre los tejados','La calle desde <em>arriba</em>','Dejamos atrás las voces. En alguna de esas ventanas, alguien más está mirando al cielo.','Altura sobre la calle','350','m'],
- ['Las nubes','Sobre las <em>nubes</em>','Hace un momento, esas luces eran calles. ¿Todavía distingues la tuya?','Altitud','10','km'],
- ['El ojo del huracán','El ojo del <em>huracán</em>','Sobre el océano, las nubes giran en espiral. En el centro de ese movimiento hay un pequeño remanso de calma.','Altitud de la vista','35','km'],
- ['La frontera del espacio','El último <em>azul</em>','Ninguna línea separa el aire del vacío. Aquí, donde trazamos la línea de Kármán, la atmósfera todavía nos acompaña.','Altitud','100','km'],
- ['Órbita terrestre','En <em>órbita</em>','En la Estación Espacial Internacional, un amanecer apenas dura un instante. En un día puedes ver dieciséis.','Altitud','400','km'],
- ['La Luna','La <em>Luna</em>','La luz de la Luna tarda poco más de un segundo en llegar a esa calle. ¿Cuánto tardará la del Sol?','Distancia a la Tierra','384 400','km'],
- ['El sistema solar','El sistema <em>solar</em>','Ocho minutos y veinte segundos. Esa es la edad de la luz que te calienta la cara.','De la Tierra al Sol','149.6','millones de km'],
- ['Los anillos de Saturno','Los anillos de <em>Saturno</em>','Desde lejos parecen una sola superficie. Entre los anillos, cada fragmento de hielo recorre su propia órbita.','Grosor típico','10','m'],
- ['Voyager 1','<em>Voyager</em> 1','Nuestra voz tarda cerca de un día en llegar hasta aquí. En un disco de oro viajan saludos en 55 idiomas.','Distancia a la Tierra','25 900','millones de km'],
- ['Próxima Centauri','Próxima <em>Centauri</em>','Es la estrella más cercana al Sol. Su luz lleva más de cuatro años viajando hacia aquella calle.','Distancia a la Tierra','4.24','años luz'],
- ['Próxima b','Otro <em>mundo</em>','Aquí un año dura apenas once días terrestres. Con una atmósfera adecuada podría haber agua líquida. ¿Tendrá aire este mundo?','Período orbital','11.2','días terrestres'],
- ['La nebulosa de Orión','Nacen las <em>estrellas</em>','En la nebulosa de Orión, la gravedad reúne gas y polvo. En los pliegues más densos se encienden nuevos soles.','Distancia a la Tierra','1 300','años luz'],
- ['La supernova','El último <em>destello</em>','En el año 1054, la luz de una explosión llegó a la Tierra. Hoy vemos sus restos en la nebulosa del Cangrejo.','Distancia a la Tierra','6 500','años luz'],
- ['El brazo de Orión','El brazo de <em>Orión</em>','Encuentra el destello dorado entre el polvo estelar. Ahí está el Sol. Alrededor de él, nuestra casa.','Al centro galáctico','26 000','años luz'],
- ['Sagitario A*','Sagitario <em>A*</em>','En el centro de nuestra galaxia, la gravedad curva la luz. Así podemos ver por encima de la sombra lo que brilla detrás.','Masa aproximada','4','millones de soles'],
- ['La Vía Láctea','La Vía <em>Láctea</em>','Desde la calle parecía una franja de luz. Ahora puedes ver la espiral entera.','Diámetro aproximado','100 000','años luz'],
- ['Andrómeda','<em>Andrómeda</em>','La luz que vemos hoy salió de nuestra vecina hace dos millones y medio de años. Aún no existía nuestra especie.','Distancia a la Tierra','2.5','millones de años luz'],
- ['La red cósmica','La red <em>cósmica</em>','Cada punto representa una galaxia. Juntas trazan filamentos alrededor de enormes regiones casi vacías.','Escala de la vista','500','millones de años luz'],
- ['El universo observable','El universo <em>observable</em>','Hasta aquí podemos observar.','Diámetro aproximado','93 000','millones de años luz']
+ ['La calle','Una mirada al <em>infinito</em>','Hemos visto este cielo tantas veces…\n¿Cuándo dejamos de preguntarnos qué hay allá arriba?','Altitud','0','m'],
+ ['La ciudad de noche','Un mar de <em>luces</em>','Hace un momento estabas en una de esas calles. Ahora puedes seguir las avenidas por sus luces.','Altura sobre la calle','350','m'],
+ ['A la altura de un avión','Entre las <em>nubes</em>','Ya volamos a la altura de un avión. Por un hueco entre las nubes aún se alcanza a ver la ciudad.','Altitud','10','km'],
+ ['El ojo del huracán','El ojo del <em>huracán</em>','Sigue la espiral de nubes hasta el centro. Ahí, en medio de la tormenta, el viento se calma.','Altura sobre el mar','35','km'],
+ ['La frontera del espacio','El azul se <em>apaga</em>','El aire se hace cada vez más ligero y el cielo se oscurece. A esta altura solemos decir que empieza el espacio.','Altitud','100','km'],
+ ['Órbita terrestre','Estación Espacial <em>Internacional</em>','Esas «alas» son paneles solares. Dan electricidad al laboratorio donde viven y trabajan los astronautas.','Altitud','400','km'],
+ ['La Luna','La <em>Luna</em>','La luz del Sol se refleja en la Luna. Desde allí tarda poco más de un segundo en llegar a tu ventana.','Distancia a la Tierra','384 400','km'],
+ ['El sistema solar','El sistema <em>solar</em>','El Sol y los ocho planetas que giran a su alrededor forman nuestro vecindario. Toca un planeta para verlo de cerca.','De la Tierra al Sol','149.6','millones de km'],
+ ['Los anillos de Saturno','Los anillos de <em>Saturno</em>','De lejos parecen discos sólidos. De cerca, cada trocito de hielo sigue su propio camino alrededor de Saturno.','Grosor típico','10','m'],
+ ['Voyager 1','<em>Voyager</em> 1','Mira la señal que viaja hacia la sonda. Aun a la velocidad de la luz, tarda casi un día en llegar y otro en volver.','Distancia a la Tierra','25 900','millones de km'],
+ ['Próxima Centauri','Próxima <em>Centauri</em>','Es la estrella más cercana al Sol. Aun así, su luz tarda más de cuatro años en llegar a la Tierra.','Distancia a la Tierra','4.24','años luz'],
+ ['Próxima b','Próxima <em>b</em>','Este planeta gira alrededor de Próxima Centauri. Allí celebrarías tu cumpleaños cada once días terrestres.','Duración del año','11.2','días terrestres'],
+ ['La nebulosa de Orión','Donde nacen las <em>estrellas</em>','En la nebulosa de Orión, la gravedad reúne gas y polvo. En las partes más densas de la nube nacen nuevas estrellas.','Distancia a la Tierra','1 300','años luz'],
+ ['Los restos de una supernova','La nebulosa del <em>Cangrejo</em>','En 1054 llegó a la Tierra la luz de una estrella que explotó. La nube de gas que dejó todavía se expande.','Distancia a la Tierra','6 500','años luz'],
+ ['El brazo de Orión','El brazo de <em>Orión</em>','Busca el punto dorado. Es el Sol, una de las estrellas de este pequeño brazo de nuestra galaxia.','Al centro de la galaxia','26 000','años luz'],
+ ['Sagitario A*','Sagitario <em>A*</em>','Este agujero negro supermasivo está en el centro de la Vía Láctea. Lo que brilla es el gas caliente que gira a su alrededor.','Masa aproximada','4','millones de soles'],
+ ['La Vía Láctea','La Vía <em>Láctea</em>','Al alejarnos de Sagitario A*, vemos la espiral de nuestra galaxia. En el brazo de Orión está nuestro sistema solar.','Diámetro aproximado','100 000','años luz'],
+ ['Andrómeda','<em>Andrómeda</em>','La luz de esta galaxia vecina tardó dos millones y medio de años en llegar. Así se veía antes de que existiera nuestra especie.','Distancia a la Tierra','2.5','millones de años luz'],
+ ['La red cósmica','La red <em>cósmica</em>','Cada punto es una galaxia. Juntas dibujan largos hilos de luz alrededor de enormes regiones casi vacías.','Escala de la vista','500','millones de años luz'],
+ ['El universo observable','El universo <em>observable</em>','Esta esfera muestra hasta dónde podemos ver desde la Tierra.','Diámetro aproximado','93 000','millones de años luz']
 ]
 // Se interpolan las coordenadas entre tomas para conservar el viaje en ambos sentidos.
 const views=[0,1,1.67,2,3,4,4.98,4.98,4.98,4.98,4.98,4.98,4.98,4.98,4.98,4.98,4.98,4.98]
@@ -30,6 +30,7 @@ export const viewPosition=p=>scale(p,views)
 export const deepPosition=p=>scale(p,depths)
 export const eventPosition=p=>scale(p,events)
 
+export const chapterTitle=i=>chapters[i][1].replace(/<\/?em>/g,'')
 export const solarStop=chapters.findIndex(c=>c[0]==='El sistema solar')
 export const probeStop=chapters.findIndex(c=>c[0]==='Voyager 1')
 // Map the two new atmospheric stops into the original continuous camera path.

@@ -89,6 +89,7 @@ function nearby(scene){
 
 // A dusty stellar nursery and a separate expanding supernova remnant.
 function nurseries(scene){
+ const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches
  const cloud=group(scene),shell=group(scene)
  const filaments=Array.from({length:76},()=>[N()*4.2,N()*2.3,N()*1.6,R()*tau,R()*2.7,R()])
  const gas=volume(cloud,17400,(emit,i)=>{
@@ -129,7 +130,7 @@ function nurseries(scene){
   shell.visible=p>10.3&&p<11.8
   if(!shell.visible){was=false;return}
   if(!was){first=t;was=true}
-  const age=t-first
+  const age=reduced?6:t-first
   const v=smooth(10.3,10.86,p)*(1-smooth(11.18,11.8,p)),spread=1-Math.exp(-1.17*age)
   const bright=Math.exp(-age*1.05)
   shell.scale.setScalar(s*(.34+1.73*spread+.043*sin(t*.38))*(1+2*smooth(11,11.8,p)))

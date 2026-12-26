@@ -1,27 +1,43 @@
-# Órbita · De aquí al infinito
+# Órbita · Una mirada al infinito
 
 Abre **Orbita.html** en un navegador con WebGL 2 y aceleración gráfica. La experiencia, las texturas, los modelos y la música incluida funcionan sin conexión. Solo los enlaces a las fuentes abren sitios externos.
 
 ## Cómo viajar
 
-Tras la apertura animada, desliza hacia arriba en una pantalla táctil o usa la rueda, el panel táctil, las flechas del teclado o los puntos laterales. Al detenerte, el capítulo se acomoda en pantalla y el cielo sigue moviéndose. El logotipo regresa a la calle.
+Al aparecer la calle, la primera frase queda sola dos segundos. La pregunta aparece suavemente durante 1.4 segundos. Con movimiento reducido, ambas frases se ven desde el principio.
+
+Tras la apertura animada, desliza hacia arriba en una pantalla táctil o usa la rueda, el panel táctil, las flechas del teclado o los puntos laterales. Cada gesto vertical avanza o retrocede un solo capítulo. La rueda y el panel táctil agrupan los impulsos consecutivos, incluida la inercia. Una vez que termine la transición, vuelve a deslizar para continuar. El índice permite saltar a una escena concreta. El logotipo regresa a la calle.
 
 El icono de cuatro cuadros abajo a la derecha abre **El viaje**. Enciende **Viaje automático** para avanzar sin tocar nada. Para recuperar el control usa Escape, la barra espaciadora o el desplazamiento manual. Mueve el cursor o toca la pantalla para recuperar los controles. La opción **Mostrar referencias** añade nombres a los astros del sistema solar.
 
-- **01 a 07** · La calle, los tejados, las nubes, el ojo del huracán, la frontera del espacio, la órbita terrestre y la Luna. Al subir, observa los cables y las aves. En el capítulo 02 la cámara sobrevuela la ciudad. En el 04 aparece el huracán. En el 07 el diámetro de la Luna es aproximadamente el 27 % del terrestre, con una separación ilustrativa.
-- **08 y 09** · El sistema solar y los anillos de Saturno. En el sistema solar pulsa un planeta o el Sol. También puedes entrar desde **Explorar y comparar**. Arrastra el modelo para girarlo. Usa la rueda, dos dedos o los controles de zoom. Pulsa «Arrastra para girar» para restablecer la vista. Elige una luna en la órbita o por su nombre. Cada ficha enlaza a NASA Science. Escape o la flecha de regreso cierra el visor.
+- **01 a 07** · La calle, los tejados, las nubes, el ojo del huracán, la frontera del espacio, la órbita terrestre y la Luna. Al subir, observa los cables y las aves. En el capítulo 02 la cámara sobrevuela la ciudad. En el 04 aparece el huracán. En el 06, pulsa **Ver estaciones en 3D** y alterna entre la Estación Espacial Internacional y Tiangong. Puedes girarlas, acercarte y restablecer la vista. En el 07 el diámetro de la Luna es aproximadamente el 27 % del terrestre, con una separación ilustrativa.
+- **08 y 09** · El sistema solar y los anillos de Saturno. En el sistema solar pulsa un planeta o el botón **Explorar el Sol**. También puedes entrar desde **Explorar y comparar**. Arrastra el modelo para girarlo. Usa la rueda, dos dedos o los controles de zoom. Pulsa «Arrastra para girar» para restablecer la vista. Elige una luna en la órbita o por su nombre. Cada ficha enlaza a NASA Science. Escape o la flecha de regreso cierra el visor.
 - **10** · Voyager 1. En el viaje manual la señal de ida y vuelta se anima al llegar. Puedes repetirla desde **Explorar y comparar**. El apartado **Voyager y el disco de oro** enlaza a los saludos que conserva la NASA.
 - **11 a 14** · Próxima Centauri, Próxima b, la nebulosa de Orión y una supernova. Mueve el cursor sobre el polvo estelar para apartarlo suavemente. Mantén pulsado para atraerlo. Suelta y deja de mover el puntero para que las partículas regresen a sus trayectorias.
 - **15 a 19** · El brazo de Orión, Sagitario A*, la Vía Láctea, Andrómeda y la red cósmica.
-- **20** · El universo observable. Quédate unos segundos para ver el cierre y regresar automáticamente a la calle al amanecer. Escape salta al inicio. El viaje queda listo para volver a explorar.
+- **20** · El universo observable. La última frase se muestra durante 6.5 segundos. La flecha permite iniciar antes el regreso a la calle al amanecer. Durante el regreso, los gestos y las flechas no interrumpen la animación. Escape salta al inicio. El viaje queda listo para volver a explorar.
+
+## Buscar tu ciudad
+
+En el capítulo 08, **El sistema solar**, pulsa **Buscar tu ciudad** junto a **Explorar el Sol**. También puedes abrir el buscador desde la ficha de la Tierra en ese capítulo. Busca por nombre, estado de México o país. Se admiten acentos opcionales y abreviaturas como CDMX. Elige un resultado para centrar el globo sobre el lugar. El punto dorado marca su posición aproximada y la hora local se calcula en el dispositivo. Usa **Cambiar ciudad** para probar otro destino o **Giro libre** para regresar al planeta con su Luna.
+
+El catálogo sin conexión reúne 3,842 ciudades y localidades, incluidas 642 de México. Es una selección de [GeoNames](https://www.geonames.org/export/) con coordenadas redondeadas, nombres localizados y zonas horarias, bajo [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). No solicita ubicación. La iluminación es aproximada y las nubes son ilustrativas.
+
+En `src/ciudades.json` cada fila contiene nombre, código de país, región, latitud, longitud, zona horaria y nombres alternativos. La búsqueda y el reloj están en `src/cities.js`. El título y la descripción de cada capítulo se editan juntos en `src/story.js`. El epílogo está en `src/closing.js`.
 
 ## Para explorar con calma
 
-- **Comparar con la Tierra** usa proyección ortográfica para conservar la proporción entre diámetros. La Tierra aparece a la derecha. En la ficha de la Tierra, elige una ciudad para ver su posición y una aproximación de la luz solar según el reloj del dispositivo. No se solicita ubicación.
+- **Comparar con la Tierra** usa proyección ortográfica para conservar la proporción entre diámetros. La Tierra aparece a la derecha. Al comparar con el Sol, el punto dentro del círculo indica el tamaño a escala. La vista superior es una lupa de 24 aumentos. La separación entre astros y la actividad de la corona son ilustrativas. En la ficha de la Tierra, elige una ciudad para ver su posición y una aproximación de la luz solar según el reloj del dispositivo. No se solicita ubicación.
 - **Explorar y comparar** estima trayectos rectos a velocidad constante en el marco de la Tierra. Cambia entre cinco velocidades. El caso de la luz sirve de referencia. La señal de Voyager comprime unas 48 horas en 9.6 segundos, con una distancia de referencia de 25 900 millones de km en diciembre de 2026 y una respuesta inmediata hipotética.
 - **El tiempo junto a un agujero negro** compara dos relojes estacionarios con el modelo de Schwarzschild. El ritmo relativo es √(1 − 1/r), con r en radios del horizonte. Al cambiar la distancia se reinician ambos relojes. Es un ejemplo ideal sin rotación.
 - **Sonido** reproduce Sonido_IT.mp3 al 21 % con un fundido suave. La pista se repite al terminar y empieza desde el principio al volver a la calle en el epílogo. Si apagas el sonido, permanece apagado. Pulsa otra vez **Sonido** para silenciarlo.
-- El MP3 está integrado en el archivo autónomo. El ambiente combina voces sintéticas de macOS en español de México con grillos, pasos, tráfico y viento sintetizados. Las voces se oyen a intervalos en el primer capítulo.
+- El MP3 está integrado en el archivo autónomo. El ambiente de calle (barrio.mp3) se generó con Sound y se mezcla al 6 %. Incluye conversaciones de fondo, pasos, aves y tráfico. Los extremos se mezclan para repetir el ambiente sin cortes. Al subir, el murmullo se desvanece y entra el viento sintetizado.
+
+## Maquetas y pruebas
+
+Las dos estaciones son modelos educativos simplificados. Sus módulos y paneles pueden solaparse en las uniones. Están pensadas para la pantalla, sin tolerancias de fabricación. Las fuentes editables y los pasos de generación se encuentran en [MODELOS.md](MODELOS.md). Para revisar el texto, abre `src/story.js` y `src/catalog.js`. El archivo `src/stations.js` contiene las dos fichas de las estaciones.
+
+La prueba de navegación se ejecuta desde esta carpeta con `node --test tests/navigation.test.mjs`. Verifica los gestos de rueda, la inercia, los deslizamientos, la cancelación y los menús.
 
 ## Código editable
 
@@ -30,7 +46,7 @@ En la carpeta descomprimida, usa Node.js con npm. Ejecuta `npm ci` con conexión
 | Archivo | Función |
 |---|---|
 | src/story.js | Textos y escalas de los 20 capítulos |
-| src/main.js y src/closing.js | Navegación, señal, entrada y regreso |
+| src/main.js, src/navigation.mjs y src/closing.js | Navegación, señal, entrada y regreso |
 | src/world.js y src/chapters.js | Atmósfera, cámara, estación, sistema solar y escenas estelares |
 | src/viewer.js, src/catalog.js y src/lab.js | Modelos, comparaciones, fichas, relojes y tiempos |
 | src/encounters.js y src/models.js | Voyager, Sagitario A* y modelos GLB |

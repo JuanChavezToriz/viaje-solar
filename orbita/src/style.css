@@ -3,10 +3,10 @@
 @font-face{font-family:Cormorant;src:url(../assets/italica.woff2);font-style:italic}
 *{box-sizing:border-box}
 :root{--g:clamp(26px,4vw,82px);--b:clamp(28px,5.4vh,64px);--gold:#ffdaac;--border:#ffffff4d}
-html,body{margin:0;background:#030612;color:#fff;font-family:Manrope,sans-serif;scrollbar-width:none;overscroll-behavior:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#030612;color:#fff;font-family:Manrope,sans-serif;scrollbar-width:none;overscroll-behavior:none}
 ::-webkit-scrollbar{display:none}
 main,canvas,.shade{position:fixed;inset:0;width:100%;height:100%;overflow:hidden}
-main{isolation:isolate;user-select:none}
+main{isolation:isolate;user-select:none;touch-action:pinch-zoom}
 canvas,.shade{pointer-events:none}
 .shade{background:linear-gradient(180deg,rgba(0,5,16,.46),rgba(0,5,16,.04) 22%,transparent 61%,rgba(0,3,10,.12) 76%,rgba(0,3,10,.84)),radial-gradient(ellipse at center,transparent 39%,rgba(0,3,12,.29) 100%)}
 header,.line,.tools,button,#kicker,.waves{display:flex;align-items:center}
@@ -45,6 +45,8 @@ button:not(#brand) svg{width:21px;height:21px;fill:none;stroke:currentColor;stro
 h1,h2{font:400 clamp(70px,min(9.1vw,15vh),176px)/.98 Cormorant,serif;margin:0;letter-spacing:-.052em}
 em{font-weight:400;letter-spacing:-.05em}
 #phrase{margin:clamp(18px,3vh,38px) auto 0;max-width:640px;font-size:clamp(16px,1.28vw,22px);letter-spacing:.012em;line-height:1.6;font-weight:450;text-wrap:balance}
+#copy.intro #phrase span{display:block;margin-top:.35em;animation:question 1.4s ease-in-out 2s both paused}
+@keyframes question{from{opacity:0}to{opacity:1}}
 #copy.cloud{top:25%}
 #copy.sky{top:77%;text-shadow:0 2px 6px #02030c,0 0 20px #000}
 #copy:not(.intro) h1{font-size:clamp(42px,min(6.1vw,8.7vh),116px)}
@@ -251,6 +253,10 @@ body:not(.boot) #intro{opacity:0}
 @keyframes orbit{to{transform:rotate(360deg)}}
 @keyframes pulse{to{opacity:.45}}
 @keyframes awaken{from{opacity:0;transform:scale(.93)}}
+#copy.sky.finalChapter #phrase{font-size:clamp(14px,1.12vw,18px);max-width:min(38em,90%)}
+@media(max-height:700px){
+ #copy.sky.finalChapter #phrase{font-size:13px}
+}
 #coda{text-align:center}
 #lastWords{position:absolute;top:76%;left:50%;width:84%;transform:translate(-50%,-50%);font:400 clamp(30px,4.5vw,82px)/1.08 Cormorant,serif;letter-spacing:-.035em;text-shadow:0 2px 20px #010719;text-wrap:balance}
 #pin{position:absolute;top:35.5%;left:50%;transform:translate(-50%,-50%);width:8px;height:8px;border-radius:50%;background:#fff6d8;box-shadow:0 0 7px 3px #ffdc83,0 0 30px 10px #ffad4c,0 0 95px 30px #f7953870;animation:beat 2.8s ease-in-out infinite alternate}
@@ -274,11 +280,11 @@ main>:is(header,#rail,#index,#position){transition:opacity .7s}
 input{accent-color:var(--gold)}
 input[type=checkbox]{width:16px;height:16px}
 .study{padding:11px 0;border-top:1px solid #fff2;font-size:14px}
-.study summary,#geo summary{color:var(--gold)}
+.study summary{color:var(--gold)}
 .study label{display:block;margin-top:14px;color:#dde3ef;font-size:13px}
-.study select,#city{color:#fff;background:#0c162b;border:1px solid #fff3;border-radius:6px;font:inherit;padding:9px 12px;width:100%;margin-top:6px}
+.study select{color:#fff;background:#0c162b;border:1px solid #fff3;border-radius:6px;font:inherit;padding:9px 12px;width:100%;margin-top:6px}
 #duration{display:block;font:32px Cormorant,serif;color:#fff2dc;margin-top:18px}
-.study p,#geo p{font-size:13px;line-height:1.6;color:#d1d9ea}
+.study p{font-size:13px;line-height:1.6;color:#d1d9ea}
 .toolsLink{display:flex;flex-wrap:wrap;gap:12px 20px;margin:16px 0;color:var(--gold)}
 .toolsLink button{font-size:13px;border-bottom:1px solid #ffdbac77}
 #radius{width:100%;display:block;margin:12px 0}
@@ -311,7 +317,6 @@ input[type=checkbox]{width:16px;height:16px}
  #bodyName{font-size:clamp(33px,5.3vh,56px);margin:5px 0}
  #details{font-size:clamp(13px,1.65vh,15px);margin-top:1vh}
  #info{padding-bottom:18px}
- #geo p{margin:6px 0;line-height:1.36}
  #magnify button{height:32px;width:32px}
  #moons{margin:6px 0}
  #planets{bottom:1.7%}
@@ -323,3 +328,178 @@ input[type=checkbox]{width:16px;height:16px}
 #rail button{height:min(3.1vh,29px)}
 #rail:before{top:2.5%;bottom:2.5%}
 @media(max-width:800px){#rail button{height:2.95vh}}
+
+/* Accesos directos del viaje y referencia de escala */
+#journeyActions{position:absolute;top:53%;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px}
+#journeyActions button{white-space:nowrap;min-height:40px;background:#060f21bb}
+#journeyActions button:hover{background:#263046}
+#lookLabel{font:inherit}
+#look svg{display:none}
+#journeyActions.solarLink{top:max(15%,calc(env(safe-area-inset-top) + 60px),calc(4vh + 57px));gap:8px}
+#journeyActions.solarLink button{position:relative;font-size:12px;min-height:32px;padding:5px 11px;gap:6px;border-color:#ffdaac68;background:#061022ad;color:#fff}
+#journeyActions.solarLink button svg{display:block;width:15px;height:15px;color:var(--gold)}
+#journeyActions.solarLink button:is(:hover,:focus-visible){border-color:var(--gold);background:#1c263a;color:var(--gold)}
+@media(pointer:coarse){
+ #journeyActions.solarLink button:after{content:"";position:absolute;inset:-6px 0}
+}
+.cinema:not(.awake) #journeyActions{display:none}
+#returnTo{font:inherit}
+#earthMark{position:absolute;pointer-events:none;translate:-50% -50%;border:1px solid #aedbffcf;width:22px;height:22px;border-radius:50%;box-shadow:0 0 10px #83bfff38;z-index:1}
+#earthMark:before{content:'';position:absolute;left:50%;bottom:100%;width:1px;height:26px;background:linear-gradient(#a2d5ff44,#a2d5ff)}
+#earthMark span{position:absolute;white-space:nowrap;bottom:calc(100% + 42px + 2 * var(--lens));left:50%;transform:translateX(-50%);font-size:12px;font-weight:650;color:#cceaff;text-shadow:0 1px 5px #02050e}
+#viewer:has(#compare:checked) #details,#viewer:has(#compare:checked) #source{display:none}
+#compareRow{min-height:36px}
+#ratioText{max-width:34em;margin:6px auto;text-wrap:pretty}
+#info{overflow-wrap:anywhere}
+@media(max-width:800px),(max-aspect-ratio:104/100){
+ #journeyActions{top:51%;gap:7px}
+ #journeyActions button{font-size:12px;padding:8px 11px}
+ #ratioText{text-wrap:balance}
+}
+@media(max-height:600px) and (min-aspect-ratio:4/3){
+ #viewer{background:linear-gradient(90deg,transparent 47%,#020617ce 62%)}
+ #leave{left:3%;top:3%;padding:7px 12px;font-size:12px}
+ #info{left:58%;width:39%;top:5%;max-height:78%;transform:none;text-align:left;padding:4px}
+ #bodyName{font-size:clamp(32px,9vh,48px);margin:4px 0}
+ #details,#ratioText{font-size:13px;line-height:1.4;margin:7px 0}
+ #diameter{font-size:12px}
+ #magnify{top:auto;left:30%;bottom:17%}
+ #planets{bottom:1%;gap:12px}
+ #selector{gap:16px}
+ #selector button{font-size:12px;padding:10px 0}
+ #compareRow{margin:4px 0;padding:2px 0;justify-content:flex-start}
+ #journeyActions button{font-size:11px;padding:6px 10px;min-height:33px}
+}
+
+#earthMark:after{content:'';position:absolute;left:50%;bottom:calc(100% + 26px);transform:translateX(-50%);border:1px solid #a5d6ff66;border-radius:50%;width:calc(2 * var(--lens) + 10px);aspect-ratio:1}
+#viewer:has(#compare:checked) #ratioText{max-width:30em}
+@media(max-width:370px){
+ #info{left:4%;width:92%;padding-bottom:5px}
+ #details{line-height:1.33}
+ #compareRow{margin:0}
+ #earthMark span{font-size:11px}
+}
+@media(max-height:645px) and (max-aspect-ratio:1/1){
+ #journeyActions{top:46%}
+ #journeyActions button{padding:7px 10px;min-height:32px}
+ #copy.sky{top:70%}
+ #copy.sky #phrase{line-height:1.4}
+}
+/* Reservar una franja para las cifras y la navegación */
+@media(min-width:801px) and (min-aspect-ratio:104/100){
+ #copy.sky{top:73%}
+ #journeyActions{top:50%}
+ #value{margin-bottom:6px}
+}
+@media(max-height:610px) and (min-aspect-ratio:4/3){
+ #copy.sky{top:68%}
+ #copy:not(.intro) #phrase{font-size:13px;line-height:1.35}
+ #value{font-size:16px;margin-bottom:1px}
+ #measure{font-size:8px}
+ #journeyActions{top:23%;left:var(--g);transform:none}
+ #index{min-height:34px}
+}
+body:not(:has(#viewer[open])) main:has(#journeyActions:not([hidden],.solarLink)) .shade{background:linear-gradient(transparent 46%,#01081870 68%,#010613d9)}
+
+/* El índice conserva el nombre del lugar junto al título del relato. */
+#chapters button small{display:block;color:#bdc9dc;font-size:12px;letter-spacing:.025em;margin-top:3px}
+#chapters button div{flex:1}
+#chapters button span{min-width:2ch}
+#geo{margin:clamp(12px,2.3vh,24px) 0 10px}
+.cityActions{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+#findCity{background:#ffdaac;color:#10192a;min-height:44px;padding:9px 19px;gap:9px;font-size:14px;font-weight:730;border-radius:24px;outline-color:var(--gold)}
+#findCity:hover{background:#ffeacc}
+#cityFree{font-size:13px;text-decoration:underline;text-underline-offset:4px;min-height:40px}
+#cityReadout{margin:0 0 15px}
+#cityName{display:block;font-size:clamp(18px,2vw,30px);line-height:1.18;color:var(--gold);font-weight:580}
+#cityRegion,#cityTime{display:block;font-size:13px;line-height:1.55;color:#d8e4f5}
+#cityTime{font-variant-numeric:tabular-nums;color:white;margin-top:3px}
+#info:has(#cityReadout:not([hidden])) :is(#diameter,#details,#source,#bodyKind,#moonTitle){display:none}
+#info:has(#cityReadout:not([hidden])) #bodyName{font-size:clamp(42px,5vw,83px)}
+#info:has(#cityReadout:not([hidden])) #moons{margin-top:20px}
+#info:has(#cityReadout:not([hidden])) #moons button:before{content:'Ver la\00a0'}
+#cityPin{position:absolute;z-index:1;pointer-events:none;translate:-50% -50%;height:17px;width:17px;border:1px solid #ffeda4;border-radius:50%;box-shadow:0 0 0 2px #0f101973,0 0 18px #ffb02d}
+#cityPin:before{content:'';position:absolute;inset:4px;border-radius:50%;background:#ffe49b;box-shadow:0 0 8px #ff9b15}
+#cityPin:not(.dotOnly):after{content:'';position:absolute;left:50%;bottom:100%;height:20px;width:1px;background:#ffedbf}
+#pinText{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(100% + 20px);width:max-content;max-width:min(200px,44vw);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:#061124ed;color:#ffdda7;border:1px solid #ffdaac80;border-radius:24px;font-size:13px;font-weight:680;padding:5px 12px}
+.dotOnly #pinText{display:none}
+#cityFinder{margin:auto;width:min(470px,94vw);height:min(600px,var(--available,92dvh));max-height:94dvh;padding:clamp(17px,3vh,28px) clamp(18px,5vw,32px);border-radius:24px;border:1px solid #98b7e23b;background:linear-gradient(155deg,#12203a,#070e20 76%);box-shadow:0 28px 90px #0009;overflow:hidden}
+#cityFinder[open]{display:flex;flex-direction:column;gap:15px;animation:none}
+#cityFinder::backdrop{background:#010612ac;backdrop-filter:blur(8px)}
+#cityFinder .line{flex:none}
+#cityHeading{font-size:clamp(33px,5vh,48px)}
+#closeCities{font-size:24px;flex-shrink:0}
+.citySearch{flex:none;display:flex;gap:12px;align-items:center;border-radius:14px;border:1px solid #ffffff45;padding:0 15px;background:#050b1b99}
+.citySearch:focus-within{border-color:var(--gold)}
+.citySearch svg{width:19px;flex-shrink:0;color:var(--gold)}
+#cityQuery{width:100%;min-width:0;padding:13px 0;font:500 16px Manrope,sans-serif;outline:none;color:white;border:0;background:none;appearance:none;color-scheme:dark}
+#cityQuery::placeholder{color:#b9c4da}
+#resultCount{color:var(--gold);font-size:10px;letter-spacing:.17em}
+#cityResults{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#fff4 transparent;min-height:0}
+#cityResults::-webkit-scrollbar{display:block;width:5px}
+#cityResults::-webkit-scrollbar-thumb{background:#fff4;border-radius:8px}
+#cityResults button{width:100%;text-align:left;align-items:flex-start;flex-direction:column;padding:10px 34px 10px 6px;position:relative;gap:3px;min-height:46px;border-top:1px solid #c0dfff20;outline-offset:-2px}
+#cityResults button:not(.moreCities):after{content:'↗';position:absolute;right:10px;color:var(--gold)}
+#cityResults button:is(:focus-visible,:hover){background:#f4dcab0d}
+#cityResults button[aria-current=true],#cityResults .moreCities{color:var(--gold)}
+#cityResults strong{font-size:15px;font-weight:570}
+#cityResults small,#noCity{font-size:12px;color:#bfcee3}
+@media(max-width:800px),(max-aspect-ratio:104/100){
+ .cityActions{justify-content:center;gap:12px}
+ #cityReadout{margin-bottom:9px}
+ #geo{margin:10px 0}
+ #info:has(#cityReadout:not([hidden])) #bodyName{font-size:clamp(28px,4vh,45px)}
+ #info:has(#cityReadout:not([hidden])) #moons{margin:9px 0 0}
+ #info:has(#geo:not([hidden])) #details{margin-top:6px}
+ #cityRegion,#cityTime{font-size:12px}
+}
+@media(max-height:600px) and (min-aspect-ratio:4/3){
+ .cityActions{justify-content:flex-start;gap:8px}
+ #findCity{font-size:13px;padding:7px 12px;min-height:39px}
+ #cityFree{font-size:12px}
+ #geo{margin:8px 0}
+ #info:has(#cityReadout:not([hidden])) #bodyName{font-size:30px;margin:0}
+ #cityReadout{margin:0 0 6px}
+ #info:has(#cityReadout:not([hidden])) #moons{justify-content:flex-start;margin:6px 0}
+}
+@media(max-height:460px){
+ #cityFinder[open]{gap:8px;padding:10px 18px}
+ #cityHeading{font-size:28px}
+ #closeCities{width:34px;height:34px}
+ #cityQuery{padding:9px 0}
+}
+
+#cityFinder.keyboard{margin-top:0;max-height:var(--available);gap:9px;padding-block:12px}
+#cityFinder.keyboard #cityHeading{font-size:30px}
+#cityFinder.keyboard #closeCities{width:34px;height:34px}
+#cityFinder.keyboard #cityQuery{padding:8px 0}
+@media(max-height:380px){
+ #cityFinder.keyboard .line{position:absolute;right:12px;top:15px}
+ #cityFinder.keyboard #cityHeading,#cityFinder.keyboard #resultCount{display:none}
+ #cityFinder.keyboard .citySearch{margin-right:42px}
+}
+
+@media(max-width:365px){
+ #journeyActions button{font-size:11px;padding:7px 8px;gap:5px}
+ #journeyActions.solarLink button{font-size:11px;padding:5px 8px}
+}
+@media(max-height:610px) and (min-aspect-ratio:4/3){
+ .landing #lastWords{font-size:clamp(20px,6.7vh,34px);width:80%}
+}
+/* En horizontal los dos accesos comparten la fila de la cabecera. */
+@media(min-width:480px) and (orientation:landscape){
+ #journeyActions.solarLink{top:calc(max(env(safe-area-inset-top),4vh) + 7px);left:50%;transform:translateX(-50%)}
+}
+@media(min-width:480px) and (max-width:679px) and (orientation:landscape){
+ main:has(.solarLink:not([hidden])) #audio>span:last-child{display:none}
+ main:has(.solarLink:not([hidden])) #audio{padding:0 9px}
+ #journeyActions.solarLink button{font-size:11px;padding:5px 8px}
+}
+@media(min-width:480px) and (max-width:549px) and (orientation:landscape){
+ main:has(.solarLink:not([hidden])) #brand svg{display:none}
+}
+@media(max-height:710px) and (orientation:portrait){
+ #journeyActions:not(.solarLink){top:46%}
+ #journeyActions:not(.solarLink) button{min-height:32px;padding:7px 10px}
+ #journeyActions:not([hidden],.solarLink) + #copy.sky{top:69%}
+}

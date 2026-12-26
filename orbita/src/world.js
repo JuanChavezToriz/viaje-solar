@@ -1,3 +1,4 @@
+import {station} from './stations.js'
 import {media} from './media.js'
 import {ascent,weatherMap} from './ascent.js'
 import {corona} from './detail.js'
@@ -142,47 +143,9 @@ export function planet(parent,key,r){
  return m
 }
 function satellite(parent){
- const s=group(parent)
- const steel=new T.MeshStandardMaterial({color:0xa6acb3,metalness:.46,roughness:.44})
- const foil=new T.MeshStandardMaterial({color:0xd3a161,metalness:.57,roughness:.3})
- const panel=canvasTex(512,(c,d)=>{
-  c.fillStyle='#182647';c.fillRect(0,0,d,d)
-  for(let j=0;j<16;j++)for(let i=0;i<16;i++){
-   c.fillStyle='hsl('+(214+random()*12)+',56%,'+(22+random()*16)+'%)'
-   c.fillRect(32*i+1,32*j+1,30,30)
-   c.fillStyle='#c7e0fa55';c.fillRect(32*i,32*j+15,32,1)
-  }
- })
- const cells=new T.MeshStandardMaterial({map:panel,metalness:.37,roughness:.48})
- const box=(x,y,z,w,h,d,mat)=>mesh(s,new T.BoxGeometry(w,h,d),mat,x,y,z)
- // Two groups of paired solar wings, a truss and pressurized modules.
- box(0,0,0,7.6,.12,.18,steel)
- const enamel=new T.MeshStandardMaterial({color:0xf3f3ec,metalness:.32,roughness:.42})
- const dark=new T.MeshStandardMaterial({color:0x344258,metalness:.58})
- for(let sign of [-1,1]){
-  for(let offset of [1.9,3.23]){
-   const x=offset*sign
-   box(x,0,0,.047,3.52,.065,foil)
-   for(let y of [-.98,.98]){
-    for(let dx of [-.243,.243]){
-     box(x+dx,y,0,.464,1.56,.034,foil)
-     box(x+dx,y,0,.427,1.516,.045,cells)
-     for(let j=-2;j<=2;j++)box(x+dx,y+j*.261,.025,.43,.011,.015,steel)
-    }
-   }
-  }
-  for(let k=0;k<3;k++)box(sign*(.6+k*.236),-.51,-.12,.223,1.44,.049,enamel).rotation.x=.85
-  box(.78*sign,.18,0,1.38,.08,.13,foil)
- }
- for(let i=-3;i<=3;i++){
-  const y=i*.38
-  mesh(s,new T.CylinderGeometry(.18,.18,.36,16),i===2?foil:enamel,0,y,.15)
-  mesh(s,new T.CylinderGeometry(.19,.19,.04,16),dark,0,y-.15,.15)
- }
- for(let i of [-1,1])mesh(s,new T.CylinderGeometry(.16,.16,1.24,16),enamel,.35*i,-.57,.13).rotation.z=pi*.5
- mesh(s,new T.SphereGeometry(.176,12,10),dark,0,-.62,.33)
- flare(s,.18,0xff734e,.93,-3.75,.1,.06)
- return s
+ const slot=group(parent)
+ station('iss').then(model=>slot.add(model))
+ return slot
 }
 function solar(parent,camera){
  const sys=group(parent), disk=group(sys)
@@ -241,7 +204,7 @@ function solar(parent,camera){
   sys.position.set(0,1.46,-2.2-6*(1-smooth(3.24,3.86,p)))
   disk.rotation.x=.52+.056*sin(t*.17)+y*.073
   disk.rotation.y=.07*sin(t*.12)+x*.11
-  sun.rotation.y=t*.09;rocks.rotation.y=t*.052
+  sun.material.uniforms.time.value=t;sun.rotation.y=t*.09;rocks.rotation.y=t*.052
   worlds.forEach(({body,sphere,radius:r},i)=>{
    const a=[.96,2.6,5.72,3.51,.51,2.85,4.03,5.87][i]+t*.39/pow(r,1.25)
    body.position.set(cos(a)*r,0,sin(a)*r)
@@ -298,9 +261,9 @@ function earthViews(scene){
   earth.material.uniforms.time.value=t
   moon.position.set(mix(5.25*s,2.6*s,b)*shrink,2.46-.94*b+.22*sin(t*.21),mix(-4.,-1.4,b)-7*c)
   moon.scale.setScalar(mix(.155*s,2.03*min(1,ratio*1.28)*.273,b)*shrink);moon.rotation.y=1.6+t*.043
-  sat.position.set((sin(t*.24)*1.2-1.2-9*b+4*(1-a))*s,1.81+.22*cos(t*.19)+3*b,2.2+4.5*b)
-  sat.scale.setScalar(.405*s*(.87+.13*a)*max(.0001,smooth(1.74,1.98,p)))
-  sat.rotation.set(.56+.19*sin(t*.17),.37*cos(t*.17)+x*.2,-.23+.12*sin(t*.21))
+  sat.position.set((sin(t*.24)*.32-.44-9*b+4*(1-a))*s,1.53+.10*cos(t*.19)+3*b,2.2+4.5*b)
+  sat.scale.setScalar(min(1.94,ratio*2.24)*(.87+.13*a)*max(.0001,smooth(1.74,1.98,p)))
+  sat.rotation.set(.54+.09*sin(t*.17),.24*cos(t*.17)+x*.15,-.22+.07*sin(t*.21))
   sun.position.set(4.7*s,.89+.12*sin(t*.17),-2.4);glare.position.copy(sun.position)
   sun.material.opacity=glare.material.opacity=reveal*(1-smooth(2.05,2.5,p))
  }
@@ -429,9 +392,13 @@ export function createWorld(canvas){
  }
  window.setTimeout(prepare,1650)
  const resize=(w,h)=>{
-  ratio=min(devicePixelRatio,1.85,Math.sqrt(3080000/(w*h)))*quality
+  // Preserve at least one sample per CSS pixel in the viewer on small displays.
+  const cap=min(devicePixelRatio,1.85,Math.sqrt(3080000/(w*h)))
+  ratio=min(cap,max(modal.open?1:0,cap*quality))
   renderer.setPixelRatio(ratio);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()
  }
+ const refreshViewport=()=>resize(innerWidth,innerHeight)
+ new MutationObserver(refreshViewport).observe(modal,{attributes:true,attributeFilter:['open']})
  return {
   ready:Promise.all(initial),resize,
   adapt(dt,moving){

@@ -1,12 +1,16 @@
+import {searchCities,showCity,updateClock} from './cities.js'
 import * as T from 'three'
 import {detail} from './detail.js'
 import {bodies} from './catalog.js'
 import {group,planet,texture,flare,smooth,mix} from './world.js'
+import {stations,station} from './stations.js'
 import {model} from './models.js'
 
 const $=s=>document.querySelector(s),reduced=matchMedia('(prefers-reduced-motion:reduce)').matches
 const viewer=$('#viewer'),pad=$('#rotate'),panel=$('#info')
 let index=0,moon=-1,current,rotation=0,tilt=0,zoom=1,scale=1,drag=false,momentum=0,entered=0,origin=null
+let fleet=false
+const mark=$('#earthMark')
 const cache=new Map(),contact=new Map(),position=new T.Vector3()
 const clamp=(n,a,b)=>Math.max(a,Math.min(n,b))
 function rings(parent,id){
@@ -29,7 +33,8 @@ function createObject(scene,entry){
  const root=group(scene),body=group(root)
  const isRock=['phobos','deimos'].includes(entry.id)
  let surface
- if(isRock)model(entry.id).then(m=>body.add(m))
+ if(entry.full)station(entry.id).then(m=>body.add(m))
+ else if(isRock)model(entry.id).then(m=>body.add(m))
  else{
   surface=planet(body,entry.id,1)
   surface.material.uniforms.lightDir.value.set(-.72,.48,.63).normalize()
@@ -58,47 +63,63 @@ function createObject(scene,entry){
  }
  return {root,body,surface,satellites,marker}
 }
-const cities=[['Giro libre',0,0],['Ciudad de México',19.43,-99.13],['Guadalajara',20.67,-103.35],['Monterrey',25.69,-100.32],['Puebla',19.04,-98.2],['Mérida',20.97,-89.62],['Oaxaca',17.06,-96.73],['Tijuana',32.51,-117.04],['Bogotá',4.71,-74.07],['Buenos Aires',-34.6,-58.38],['Lima',-12.05,-77.04],['Santiago',-33.45,-70.67],['Madrid',40.42,-3.7],['Nueva York',40.71,-74.01],['Tokio',35.68,139.69]]
-const selector=$('#city'),compare=$('#compare'),rad=Math.PI/180
-cities.forEach(([city],i)=>selector.add(new Option(city,i)))
-let city=0
-selector.onchange=()=>{
- city=Number(selector.value);rotation=tilt=momentum=0;zoom=city?1.19:1
+const compare=$('#compare'),rad=Math.PI/180,pin=$('#cityPin')
+let city=null
+function focusCity(place){
+ city=place;rotation=tilt=momentum=0;zoom=place?1.19:1
+ pin.hidden=true
+ showCity(place)
+ panel.scrollTop=0
+}
+function findCity(){searchCities(focusCity)}
+$('#findCity').onclick=findCity
+$('#cityFree').onclick=()=>{focusCity(null);$('#findCity').focus({preventScroll:true})}
+export function openCitySearch(){
+ openViewer(3)
+ findCity()
 }
 compare.onchange=()=>{
  $('#ratioText').hidden=!compare.checked
- const k=width(index)/12756
- $('#ratioText').textContent=bodies[index].name+' a la izquierda, Tierra a la derecha. Diámetro relativo de '+k.toLocaleString('es-MX',{maximumFractionDigits:2})+' Tierras.'
- rotation=tilt=momentum=0;zoom=scale=1;entered=performance.now()
+ const k=width(index)/width(3)
+ mark.hidden=!compare.checked||index!==0
+ const ratio=k.toLocaleString('es-MX',{maximumFractionDigits:2})
+ $('#ratioText').textContent=index===0?'En el diámetro del Sol caben unas '+Math.round(k)+' Tierras en fila. El punto está a escala. La lupa amplía la Tierra 24 veces.':
+  (k<1?bodies[index].name+' mide cerca del '+Math.round(100*k)+' % del diámetro de la Tierra.':
+  'El diámetro de '+bodies[index].name+' es '+ratio+' veces el de la Tierra.')+' La Tierra está a la derecha.'
+ panel.scrollTop=0
+ rotation=tilt=momentum=0;zoom=scale=1;origin=null;entered=performance.now()-(index===0?830:0)
 }
-function width(k){return k===0?1400000:Number(bodies[k].width.replace(/\s/g,''))}
+function width(k){return Number(bodies[k].width.replace(/\s/g,''))}
 const hints=['Nuestra estrella','Planeta 01','Planeta 02','Planeta 03','Planeta 04','Planeta 05','Planeta 06','Planeta 07','Planeta 08']
 function choose(i,j=-1,initial=false){
- index=(i+bodies.length)%bodies.length;moon=j
+ const list=fleet?stations:bodies
+ index=(i+list.length)%list.length;moon=j;mark.hidden=true
  compare.checked=false;$('#ratioText').hidden=true
- $('#compareRow').hidden=j>=0||index===3
- city=0;selector.value='0';$('#geo').hidden=index!==3||j>=0;$('#geo').open=false
- const parent=bodies[index],item=j<0?parent:parent.moons[j]
+ $('#compareRow').hidden=fleet||j>=0||index===3
+ focusCity(null);$('#geo').hidden=fleet||index!==3||j>=0
+ const parent=list[index],item=j<0?parent:parent.moons[j]
  if(current)current.root.visible=false
  current=null;rotation=0;tilt=0;zoom=scale=1;momentum=0;entered=performance.now()
- $('#bodyKind').textContent=moon>=0?'Luna de '+parent.name:hints[index]+'  /  '+item.type
+ $('#bodyKind').textContent=fleet?'Órbita terrestre':index===0?'Nuestra estrella':moon>=0?'Luna de '+parent.name:hints[index]+'  /  '+item.type
  $('#bodyName').textContent=item.name
- $('#diameter').textContent=moon<0?'Diámetro aprox.  ·  '+item.width+' km':'Satélite natural  ·  '+parent.name
+ $('#diameter').textContent=fleet?item.full:moon<0?'Diámetro aprox.  ·  '+item.width+' km':'Satélite natural  ·  '+parent.name
  $('#details').textContent=item.info
  $('#source').href=item.url
- $('#source').setAttribute('aria-label','Consultar '+item.name+' en NASA Science')
+ const source=item.source||'NASA Science'
+ $('#source').textContent=source+' ↗'
+ $('#source').setAttribute('aria-label','Consultar '+item.name+' en '+source)
  $('#moons').replaceChildren()
  $('#satTargets').replaceChildren()
- if(j<0)parent.moons.forEach((sat,k)=>{
+ if(!fleet&&j<0)parent.moons.forEach((sat,k)=>{
   const b=document.createElement('button')
   b.setAttribute('aria-label','Acercarse a '+sat.name)
   b.innerHTML='<span>'+sat.name+'</span>'
   b.onclick=()=>choose(index,k)
   $('#satTargets').append(b)
  })
- $('#moonTitle').textContent=parent.moons.length?'Explorar lunas':''
- if(!parent.moons.length&&index!==0)$('#moonTitle').textContent='Sin lunas naturales'
- for(const [k,sat] of parent.moons.entries()){
+ $('#moonTitle').textContent=parent.moons?.length?'Explorar lunas':''
+ if(!fleet&&!parent.moons.length&&index!==0)$('#moonTitle').textContent='Sin lunas naturales'
+ for(const [k,sat] of (parent.moons||[]).entries()){
   const b=document.createElement('button')
   b.textContent=sat.name;b.setAttribute('aria-pressed',k===j)
   b.onclick=()=>choose(index,k===j?-1:k)
@@ -113,7 +134,19 @@ function choose(i,j=-1,initial=false){
  panel.scrollTop=0
  if(!initial&&!reduced)panel.animate([{opacity:0,translate:'0 8px'},{opacity:1,translate:'none'}],{duration:340})
 }
-export function openViewer(i,x=.5,y=.36){
+export function openStations(){openViewer(0,.5,.3,true)}
+export function openViewer(i,x=.5,y=.36,showStations=false){
+ fleet=showStations
+ const label=fleet?'Estaciones espaciales':'Explorador del sistema solar'
+ viewer.setAttribute('aria-label',label)
+ $('#returnTo').textContent=fleet?'Órbita terrestre':'Sistema solar'
+ $('#planets').setAttribute('aria-label',fleet?'Elegir estación':'Elegir un astro')
+ $('#backPlanet').setAttribute('aria-label',fleet?'Estación anterior':'Astro anterior')
+ $('#nextPlanet').setAttribute('aria-label',fleet?'Estación siguiente':'Astro siguiente')
+ $('#selector').replaceChildren()
+ for(const [k,b] of (fleet?stations:bodies).entries()){
+  const el=document.createElement('button');el.textContent=b.name;el.onclick=()=>choose(k);$('#selector').append(el)
+ }
  origin={x,y};viewer.showModal();document.documentElement.classList.add('locked')
  choose(i,-1,true)
 }
@@ -122,18 +155,15 @@ export function closeViewer(){
 }
 viewer.addEventListener('close',()=>{
  document.documentElement.classList.remove('locked')
- detail(null,null);drag=false;contact.clear();origin=null
+ detail(null,null);focusCity(null);drag=false;contact.clear();origin=null
 })
 $('#leave').onclick=closeViewer
 $('#backPlanet').onclick=()=>choose(index-1)
 $('#nextPlanet').onclick=()=>choose(index+1)
-for(const [i,b] of bodies.entries()){
- const el=document.createElement('button');el.textContent=b.name;el.onclick=()=>choose(i);$('#selector').append(el)
-}
 const change=v=>{if(compare.checked)return;zoom=clamp(zoom*v,.64,2.25)}
 $('#plus').onclick=()=>change(1.22)
 $('#minus').onclick=()=>change(1/1.22)
-$('#reset').onclick=()=>{rotation=tilt=momentum=0;zoom=1}
+$('#reset').onclick=()=>{rotation=tilt=momentum=0;zoom=city?1.19:1}
 pad.addEventListener('wheel',e=>{e.preventDefault();change(Math.exp(-e.deltaY*.0016))},{passive:false})
 let startDist=0
 pad.onpointerdown=e=>{
@@ -172,10 +202,12 @@ export function viewerScene(){
  light.position.set(-4,2,4);scene.add(light,new T.HemisphereLight(0xe9f2ff,0x606888,1))
  const reference=planet(scene,'earth',1)
  reference.material.uniforms.lightDir.value.set(-.72,.48,.63)
+ const loupe=reference.clone()
+ scene.add(loupe)
  const sunlight=new T.Vector3()
  let stamp=0
  return (renderer,t,r)=>{
-  const parent=bodies[index],entry=moon<0?parent:parent.moons[moon]
+  const parent=(fleet?stations:bodies)[index],entry=moon<0?parent:parent.moons[moon]
   if(!current){
    if(!cache.has(entry.id))cache.set(entry.id,createObject(scene,entry))
    current=cache.get(entry.id);current.root.visible=true;detail(entry.id,current.surface)
@@ -183,8 +215,9 @@ export function viewerScene(){
   const {root,body,surface,satellites,marker}=current
   const now=performance.now(),dt=clamp((now-stamp)*.001,0,.06);stamp=now
   const ease=reduced?1:1-(1-clamp((now-entered)/830,0,1))**3
-  const wide=innerWidth>800&&r>1.04
-  const targetX=wide?.319:.5,targetY=wide?.48:.264
+  const wide=(innerWidth>800&&r>1.04)||(innerHeight<=600&&r>=4/3)
+  const solar=entry.id==='sun'
+  const targetX=wide?.309:.5,targetY=wide?.455:.26
   const radius=entry.id==='saturn'?.155:entry.id==='uranus'?.167:entry.id==='jupiter'?.21:entry.id==='mars'?.246:entry.id==='moon'?.19:entry.id==='earth'||entry.id==='neptune'?.259:.281
   const dim=wide?Math.min(1,r*(satellites.length?.607:.805)):Math.min(.586,r*(satellites.length?.93:1.16))
   const height=20*Math.tan(20*Math.PI/180)
@@ -192,17 +225,20 @@ export function viewerScene(){
   scale=mix(scale,zoom,1-Math.exp(-dt*9))
   root.scale.setScalar(height*radius*dim*scale*(.14+.86*ease))
   root.position.set((mix(origin?.x??targetX,targetX,ease)-.5)*height*r,(.5-mix(origin?.y??targetY,targetY,ease))*height,0)
+  if(fleet)root.scale.setScalar(height*scale*(.14+.86*ease)*(wide?Math.min(.258,r*.208):Math.min(innerHeight<631?.125:.146,r*.355)))
   if(ease===1)origin=null
   if(!drag){rotation+=momentum*dt*55;momentum*=Math.exp(-dt*5)}
   const spin=entry.id==='venus_atmosphere'?-.055:.068
   body.rotation.set(.19+tilt,rotation,entry.id==='saturn'?-.31:entry.id==='uranus'?1.7:.15,'XZY')
-  if(!drag&&!city)rotation+=dt*spin*(reduced?.2:1)
+  if(fleet)body.rotation.set(.41+tilt,rotation-.21,-.21,'YXZ')
+  if(!drag&&!city&&!reduced)rotation+=dt*(fleet?.029:spin)
   if(surface){surface.rotation.y=entry.id==='earth'?2.65:1.25;surface.material.uniforms.time.value=t}
   if(marker){
    marker.visible=city>0
-   marker.scale.setScalar(.34+.05*Math.sin(t*2.8))
+   marker.scale.setScalar(reduced?.34:.34+.05*Math.sin(t*2.8))
    if(city){
-    const lat=cities[city][1]*rad,lon=cities[city][2]*rad
+    const lat=city.lat*rad,lon=city.lon*rad
+    updateClock()
     body.rotation.set(lat+tilt,rotation-lon-Math.PI/2,0,'XYZ')
     surface.rotation.y=0
     marker.position.set(Math.cos(lat)*Math.cos(lon),Math.sin(lat),-Math.cos(lat)*Math.sin(lon)).multiplyScalar(1.014)
@@ -213,29 +249,71 @@ export function viewerScene(){
     surface.material.uniforms.lightDir.value.copy(sunlight)
    }else surface.material.uniforms.lightDir.value.set(-.72,.48,.63)
   }
+  loupe.visible=solar&&compare.checked
   reference.visible=compare.checked
-  if(compare.checked){
+  if(compare.checked||solar||city){
    ortho.top=height/2;ortho.bottom=-ortho.top
    ortho.right=height*r/2;ortho.left=-ortho.right;ortho.updateProjectionMatrix()
-   const ratio=width(index)/12756,large=height*(wide?Math.min(.158,r*.095):Math.min(.112,r*.149))*(.25+.75*ease)
+  }
+  if(city){
+   const base=wide?Math.min(.235,r*.185):Math.min(innerHeight<=630?.102:.123,r*.285)
+   root.scale.setScalar(height*base*scale*(.14+.86*ease))
+  }
+  if(solar){
+   // One camera and a common framing for both solar views. Leave room for the corona.
+   const base=wide?Math.min(.247,.162*r):Math.min(innerHeight<631?.106:.127,.299*r)
+   const size=height*base*(.14+.86*ease)
+   root.scale.setScalar(size*scale)
+   if(compare.checked){
+    const earthRadius=size*width(3)/width(0)
+    root.position.x=height*r*(targetX-.5)-size*.27
+    root.position.y=height*(.5-targetY)
+    reference.position.set(root.position.x+size*1.57,root.position.y,0)
+    reference.scale.setScalar(earthRadius)
+    // The isolated preview is a second globe. The measured globe stays at true scale.
+    const lensRadius=24*earthRadius,cssUnit=height/innerHeight
+    loupe.scale.setScalar(lensRadius)
+    loupe.position.copy(reference.position)
+    loupe.position.y+=lensRadius+42*cssUnit
+    mark.style.setProperty('--lens',lensRadius/cssUnit+'px')
+    mark.style.left=(.5+reference.position.x/(height*r))*100+'%'
+    mark.style.top=targetY*100+'%'
+   }
+  }else if(compare.checked){
+   const ratio=width(index)/width(3),large=height*(wide?Math.min(.158,r*.095):Math.min(.112,r*.149))*(.25+.75*ease)
    const w=large*Math.min(1,ratio),e=large*Math.min(1,1/ratio),gap=large*(index===6?1.26:.43)
    const mid=height*r*(targetX-.5)
    root.position.x=mid-e-gap/2
    root.scale.setScalar(w)
    reference.position.set(mid+w+gap/2,root.position.y,0)
    reference.scale.setScalar(e)
+  }
+  if(compare.checked){
    reference.rotation.y=2.85+t*.022
+   loupe.rotation.copy(reference.rotation)
    reference.material.uniforms.time.value=t
   }
   satellites.forEach(({pivot,rad},k)=>{
-   pivot.parent.visible=!compare.checked
+   pivot.parent.visible=!compare.checked&&!city
    const a=(t*(.21/(k+1))*(entry.id==='neptune'?-1:1)+2.14*k+.5)
    pivot.position.set(rad*Math.cos(a),0,rad*Math.sin(a));pivot.rotation.y=t*.2
   })
   renderer.autoClear=false;renderer.clearDepth()
-  renderer.render(scene,compare.checked?ortho:cam)
+  renderer.render(scene,compare.checked||solar||city?ortho:cam)
   renderer.autoClear=true
-  if(compare.checked)return
+  if(city){
+   position.setFromMatrixPosition(marker.matrixWorld)
+   const back=position.z<=0
+   position.project(ortho)
+   const px=(1+position.x)*.5*innerWidth,py=(1-position.y)*.5*innerHeight
+   pin.hidden=back||ease<.92||px<6||py<10||px>innerWidth-6||py>innerHeight-6
+   if(!pin.hidden){
+    pin.style.left=px+'px';pin.style.top=py+'px'
+    pin.classList.toggle('dotOnly',py<80||px<85||px>innerWidth-85)
+   }
+  }
+  $('#satTargets').hidden=!!city
+  if(compare.checked||city)return
   const hits=$('#satTargets').children
   const eye=cam.position
   for(const [k,{pivot}] of satellites.entries()){
