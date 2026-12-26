@@ -1,3 +1,4 @@
+import {guideLayer} from './guides.mjs'
 import {station} from './stations.js'
 import {media} from './media.js'
 import {ascent,weatherMap} from './ascent.js'
@@ -17,7 +18,10 @@ export const mix=(a,b,t)=>a+(b-a)*t
 let seed=24681
 export const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
 export const noise=()=>random()+random()+random()-1.5
-const initial=[]
+// La pantalla táctil de un teléfono no necesita subir un mapa de 8192 × 4096
+// a la GPU para mostrar la Tierra en el recorrido.
+export const mobile=matchMedia('(pointer:coarse) and (max-width: 1024px)').matches
+const initial=[],initialMaps=new Set()
 let flow
 const loader=new T.TextureLoader()
 const textures={}
@@ -26,6 +30,7 @@ export function texture(key) {
   let finish
   if(['calle','nubes','2k_stars_milky_way'].includes(key))initial.push(new Promise(r=>finish=r))
   const map=loader.load(media[key],()=>finish?.(),undefined,()=>finish?.())
+  if(finish)initialMaps.add(map)
   map.wrapS=T.RepeatWrapping
   map.anisotropy=4
   textures[key]=map
@@ -64,7 +69,7 @@ const vert=`
 export function planet(parent,key,r){
  const earth=key==='earth',sun=key==='sun'
  const uniforms={
-  tex:{value:texture(earth?'8k_earth_daymap':'2k_'+key)},
+  tex:{value:texture(earth?(mobile?'2k_earth_daymap':'8k_earth_daymap'):'2k_'+key)},
   flow:{value:flow},opacity:{value:1},lightDir:{value:new T.Vector3(.8,.48,.24).normalize()},time:{value:0}
  }
  if(earth)Object.assign(uniforms,{night:{value:texture('2k_earth_nightmap')},clouds:{value:texture('2k_earth_clouds')}})
@@ -179,12 +184,13 @@ function solar(parent,camera){
  const targets=document.querySelector('#targets'),coords=new T.Vector3()
  const markers=[sun,...worlds.map(o=>o.sphere)].map((obj,i)=>{
   const hit=document.createElement('button')
-  hit.innerHTML='<span>'+bodies[i].name+'</span>'
+  hit.innerHTML='<i aria-hidden="true"></i><span>'+bodies[i].name+'</span>'
   hit.setAttribute('aria-label','Ver '+bodies[i].name+' de cerca')
   hit.onclick=()=>openViewer(i,Number(hit.dataset.x),Number(hit.dataset.y))
   targets.append(hit)
-  return {obj,hit}
+  return {obj,hit,line:hit.firstElementChild,label:hit.lastElementChild}
  })
+ const guides=guideLayer(markers)
  const light=new T.Vector3(),focus=new T.Vector3()
  return (t,p,ratio,x,y)=>{
   targets.hidden=Math.abs(p-4)>.125
@@ -223,16 +229,20 @@ function solar(parent,camera){
   if(!targets.hidden){
    camera.updateMatrixWorld()
    sys.updateMatrixWorld(true)
-   for(const {obj,hit} of markers){
+   for(const m of markers){
+    const {obj,hit}=m
     const depth=coords.setFromMatrixPosition(obj.matrixWorld).applyMatrix4(camera.matrixWorldInverse).z
     const size=coords.setFromMatrixScale(obj.matrixWorld).x
     const d=max(32,innerHeight*2*size/-depth+9)
     coords.setFromMatrixPosition(obj.matrixWorld).project(camera)
     hit.dataset.x=(coords.x+1)/2;hit.dataset.y=(1-coords.y)/2
-    hit.style.transform='translate3d('+(hit.dataset.x*innerWidth-d/2)+'px,'+(hit.dataset.y*innerHeight-d/2)+'px,0)'
+    m.x=(coords.x+1)*innerWidth/2;m.y=(1-coords.y)*innerHeight/2
+    m.radius=max(4,innerHeight*size/-depth)
+    hit.style.transform='translate3d('+(m.x-d/2)+'px,'+(m.y-d/2)+'px,0)'
     hit.style.width=hit.style.height=d+'px'
     hit.style.zIndex=Math.round(800+depth*10)
    }
+   guides()
   }
  }
 }
@@ -381,19 +391,44 @@ export function createWorld(canvas){
  flow=weatherMap()
  const air=ascent(scene,flow)
  const update=[background(scene),streetFlight(scene),earthViews(scene),solar(scene,camera)]
- const cosmos=deepSpace(scene),events=encounters(scene),inspect=viewerScene(),more=additions(scene)
- const modal=document.querySelector('#viewer')
- const queue=Object.values(textures).slice(3)
- let ratio=1,quality=1,frameMs=16,bad=0,good=0,paused=false
- function prepare(){
-  const map=queue.shift()
-  if(map?.image?.complete)renderer.initTexture(map)
-  if(queue.length)window.setTimeout(prepare,280)
+ const queue=Object.values(textures).filter(map=>!initialMaps.has(map))
+ function preloadProbe(model){
+  // Preparar los materiales de Voyager con la misma luz que tendrá al entrar.
+  const lights=new T.Scene()
+  for(const o of scene.children)if(o.isLight){
+   const light=o.clone();light.visible=true;lights.add(light)
+  }
+  if(renderer.extensions.has('KHR_parallel_shader_compile')){
+   renderer.compileAsync(model,camera,lights).catch(()=>console.warn('Voyager se preparará al entrar'))
+  }
+  model.traverse(o=>{
+   if(o.isMesh)for(const value of Object.values(o.material)){
+    if(value?.isTexture&&!queue.includes(value))queue.push(value)
+   }
+  })
+  if(!timer)schedule()
  }
- window.setTimeout(prepare,1650)
+ const cosmos=deepSpace(scene),events=encounters(scene,preloadProbe),inspect=viewerScene(),more=additions(scene)
+ const modal=document.querySelector('#viewer')
+ let ratio=1,quality=1,frameMs=16,bad=0,good=0,paused=false
+ // Preparar una textura cada vez, cuando ya se haya descargado y sin
+ // competir con la transición. Voyager también aporta texturas del GLB.
+ let timer
+ function schedule(){timer=window.setTimeout(prepare,240)}
+ function prepare(){
+  timer=null
+  if(!document.hidden&&!movingNow){
+   const index=queue.findIndex(map=>map.image?.width&&map.version>0)
+   if(index>=0)renderer.initTexture(queue.splice(index,1)[0])
+  }
+  if(queue.length&&performance.now()-started<60000)schedule()
+ }
+ let movingNow=false
+ const started=performance.now()
+ timer=window.setTimeout(prepare,1100)
  const resize=(w,h)=>{
   // Preserve at least one sample per CSS pixel in the viewer on small displays.
-  const cap=min(devicePixelRatio,1.85,Math.sqrt(3080000/(w*h)))
+  const cap=min(devicePixelRatio,mobile&&!modal.open?1.5:1.85,Math.sqrt(3080000/(w*h)))
   ratio=min(cap,max(modal.open?1:0,cap*quality))
   renderer.setPixelRatio(ratio);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()
  }
@@ -402,6 +437,7 @@ export function createWorld(canvas){
  return {
   ready:Promise.all(initial),resize,
   adapt(dt,moving){
+   movingNow=moving
    if(dt<=0||dt>.18||document.hidden||paused)return
    frameMs+=(dt*1000-frameMs)*.075
    bad=frameMs>29?bad+1:0;good=frameMs<18?good+1:0

@@ -503,3 +503,61 @@ body:not(:has(#viewer[open])) main:has(#journeyActions:not([hidden],.solarLink))
  #journeyActions:not(.solarLink) button{min-height:32px;padding:7px 10px}
  #journeyActions:not([hidden],.solarLink) + #copy.sky{top:69%}
 }
+
+/* Dejar libre la zona táctil de la barra lateral y los controles de cabecera. */
+@media(max-width:470px) and (min-width:371px){
+ #copy.sky h1{font-size:10vw}
+}
+@media(max-height:610px){
+ #copy.intro #kicker{margin-bottom:calc(1vh + 6px)}
+}
+@media(max-height:610px) and (orientation:landscape){
+ #copy.intro #phrase{max-width:min(640px,76vw)}
+ #signal{top:max(2vh,env(safe-area-inset-top));width:min(42vw,360px);font-size:11px;letter-spacing:.02em}
+ #signal strong{font-size:13px}
+ #track{margin:6px 0}
+ #signalState{letter-spacing:0}
+}
+@media(max-height:610px) and (max-width:720px) and (orientation:landscape){
+ main:has(#signal:not([hidden])) #audio>span:last-child{display:none}
+ main:has(#signal:not([hidden])) #audio{padding:0 9px}
+}
+@media(max-height:610px) and (max-width:530px) and (orientation:landscape){
+ main:has(#signal:not([hidden])) #brand svg{display:none}
+ #signal{width:44vw}
+}
+
+/* Los nombres funcionan también como accesos a los planetas pequeños. */
+.guides #targets button span{left:50%;top:50%;padding:4px 7px;line-height:15px;background:#030c20ee;pointer-events:auto;white-space:nowrap}
+.guides #targets button i{position:absolute;left:50%;top:50%;height:1px;transform-origin:left center;background:#f6dbac99;pointer-events:none}
+.guides #targets button:is(:hover,:focus-visible) span{color:var(--gold)}
+.guides main:has(#journeyActions[hidden]) #targets{visibility:hidden}
+
+/* Margen para cámara, bordes redondeados y barra de inicio del teléfono. */
+@media(pointer:coarse){
+ #next,#next:not(.first){bottom:max(3vh,env(safe-area-inset-bottom))}
+ #position,#index{bottom:max(var(--b),env(safe-area-inset-bottom))}
+ #leave{top:max(2.6%,env(safe-area-inset-top));left:max(3%,env(safe-area-inset-left))}
+ .sheet{padding-top:max(28px,env(safe-area-inset-top));padding-bottom:max(28px,env(safe-area-inset-bottom))}
+ #planets{bottom:max(1.7vh,env(safe-area-inset-bottom));max-width:min(92%,calc(100% - env(safe-area-inset-left) - env(safe-area-inset-right)))}
+}
+@media(pointer:coarse) and (orientation:portrait){
+ #leave{left:var(--g)}
+ #signal{top:max(13.5%,calc(env(safe-area-inset-top) + 55px))}
+ #info{max-height:min(40.5%,calc(50% - 47px - env(safe-area-inset-bottom)))}
+}
+@media(pointer:coarse) and (max-height:610px) and (orientation:landscape){
+ :root{--g:max(4vw,env(safe-area-inset-left),env(safe-area-inset-right))}
+ #rail{right:max(3.4vw,calc(env(safe-area-inset-right) + 20px))}
+ #position,#index{bottom:max(3vh,env(safe-area-inset-bottom))}
+ #planets{bottom:max(1vh,env(safe-area-inset-bottom))}
+ #copy:not(.intro) #phrase{max-width:min(83%,640px,calc(100vw - 2 * env(safe-area-inset-right) - 92px))}
+}
+@media(pointer:coarse) and (max-height:600px) and (min-aspect-ratio:4/3){
+ #info{width:min(39%,calc(42% - env(safe-area-inset-right)));max-height:min(78%,calc(95% - 46px - env(safe-area-inset-bottom)))}
+ #magnify{bottom:max(17%,calc(46px + env(safe-area-inset-bottom)))}
+}
+@media(pointer:coarse) and (orientation:portrait) and (max-height:730px){
+ #leave{width:42px;height:42px;padding:0}
+ #leave #returnTo{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+}

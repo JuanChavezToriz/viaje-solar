@@ -1,15 +1,24 @@
 import {field,glsl} from './waves.js'
 import * as T from 'three'
-import {random as rand,noise,group,flare,smooth,mix} from './world.js'
+import {random as rand,noise,group,flare,smooth,mix,mobile} from './world.js'
 const {sin,cos,sqrt,pow,PI,min,max}=Math,TAU=2*PI
 
 // A single GPU draw per volume. Each particle has its own radius, temperature and phase.
 export function volume(parent,n,emit){
  const geometry=new T.BufferGeometry(),pos=new Float32Array(n*3),colors=new Float32Array(n*3),sizes=new Float32Array(n),phase=new Float32Array(n)
- const push=(i,x,y,z,r,g,b,s)=>{
-  pos.set([x,y,z],i*3);colors.set([r,g,b],i*3);sizes[i]=s;phase[i]=rand()*TAU
+ // Conservar todas las estrellas puntuales. En móvil, muestrear solo una
+ // fracción del gas difuso y compensar su luz en la mezcla aditiva.
+ let count=0
+ const push=(_,x,y,z,r,g,b,s)=>{
+  const seed=rand()
+  const stride=mobile&&s>=10?(s>=30?4:2):1
+  if(seed>=1/stride)return
+  const i=count++
+  r*=stride;g*=stride;b*=stride
+  pos.set([x,y,z],i*3);colors.set([r,g,b],i*3);sizes[i]=s;phase[i]=seed*stride*TAU
  }
  for(let i=0;i<n;i++)emit(push,i)
+ geometry.setDrawRange(0,count)
  for(let [k,v,size] of [['position',pos,3],['tint',colors,3],['size',sizes,1],['phase',phase,1]])geometry.setAttribute(k,new T.BufferAttribute(v,size))
  const mat=new T.ShaderMaterial({
   transparent:true,depthWrite:false,blending:T.AdditiveBlending,

@@ -74,13 +74,16 @@ function lens(scene){
   u.zoom.value=.24+.76*smooth(6.25,7,p)-.94*smooth(7,7.83,p)
  }
 }
-export function encounters(scene){
+export function encounters(scene,preloadProbe){
  const probe=group(scene),core=group(probe),hole=lens(scene)
  const rim=new T.DirectionalLight(0x9dc7ff,3.6)
  rim.position.set(-4,3,-2);scene.add(rim)
  const distant=flare(scene,4.3,0xffaa52,.64,-3.8,1.8,-3)
  const sun=flare(scene,.75,0xffe5b1,1,-3.8,1.8,-3)
- model('voyager').then(m=>core.add(m))
+ model('voyager').then(m=>{
+  core.add(m)
+  preloadProbe(m)
+ })
  return (t,p,r,x,y)=>{
   hole(t,p,r,y)
   probe.visible=rim.visible=sun.visible=distant.visible=p>4.24&&p<5.77
